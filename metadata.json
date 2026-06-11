@@ -1,0 +1,8 @@
+{
+  "name": "Remix: Afrominds",
+  "description": "Afrominds is a comprehensive mobile platform for African professional mastery. Features include Master Apprentice AI coaching, segmented apprenticeships and jobs, student rankings based on grit and discipline, regional language learning, Afrominds dating, and Greenplate food delivery.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

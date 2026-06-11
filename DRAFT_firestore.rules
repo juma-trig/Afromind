@@ -1,0 +1,83 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 0. Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 3. Global Helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isEmailVerified() {
+      return request.auth.token.email_verified == true;
+    }
+
+    // --- Users ---
+    match /users/{userId} {
+      allow get: if isSignedIn();
+      allow list: if isSignedIn(); // Restricted by client-side queries but allowed for network discovery
+      allow create: if isOwner(userId) && isValidUser(incoming());
+      allow update: if isOwner(userId) && isValidUser(incoming()) && (
+        incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'bio', 'headline', 'skills', 'interests', 'updatedAt'])
+      );
+
+      function isValidUser(data) {
+        return data.keys().hasAll(['uid', 'displayName', 'email']) &&
+               data.uid == request.auth.uid &&
+               data.displayName is string && data.displayName.size() <= 100 &&
+               data.email is string && data.email.size() <= 150 &&
+               (!('bio' in data) || (data.bio is string && data.bio.size() <= 1000)) &&
+               (!('headline' in data) || (data.headline is string && data.headline.size() <= 200));
+      }
+    }
+
+    // --- Posts ---
+    match /posts/{postId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidPost(incoming()) && incoming().authorId == request.auth.uid;
+      allow update: if isSignedIn() && existing().authorId == request.auth.uid && (
+        incoming().diff(existing()).affectedKeys().hasOnly(['content', 'likes', 'updatedAt'])
+      );
+      allow delete: if isSignedIn() && existing().authorId == request.auth.uid;
+
+      function isValidPost(data) {
+        return data.authorId is string && data.content is string && data.content.size() <= 5000;
+      }
+    }
+
+    // --- Apprenticeships ---
+    match /apprenticeships/{id} {
+      allow read: if isSignedIn();
+      allow write: if false; // Only via admin portal (not implemented in client yet)
+    }
+
+    // --- Applications ---
+    match /apprenticeships/{id}/applications/{appId} {
+      allow read: if isSignedIn() && (resource.data.userId == request.auth.uid);
+      allow create: if isSignedIn() && isValidApplication(incoming()) && incoming().userId == request.auth.uid;
+
+      function isValidApplication(data) {
+        return data.userId == request.auth.uid && data.status == 'pending';
+      }
+    }
+  }
+}

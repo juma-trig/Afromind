@@ -1,0 +1,100 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Represents a user profile on Afrominds.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "bio": { "type": "string" },
+        "headline": { "type": "string" },
+        "skills": { "type": "array", "items": { "type": "string" } },
+        "interests": { "type": "array", "items": { "type": "string" } },
+        "isPremium": { "type": "boolean" },
+        "greencoins": { "type": "number" },
+        "internetBundles": { "type": "number" },
+        "connections": { "type": "array", "items": { "type": "string" } },
+        "stats": {
+          "type": "object",
+          "properties": {
+            "views": { "type": "number" },
+            "apprenticeships": { "type": "number" }
+          }
+        },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email"]
+    },
+    "Post": {
+      "title": "Post",
+      "description": "A social feed post (TikTok/LinkedIn style).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "authorId": { "type": "string" },
+        "content": { "type": "string" },
+        "type": { "type": "string", "enum": ["text", "image", "video"] },
+        "mediaUrl": { "type": "string" },
+        "likes": { "type": "number" },
+        "commentsCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "content", "type"]
+    },
+    "Apprenticeship": {
+      "title": "Apprenticeship",
+      "description": "A job or apprenticeship listing.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "company": { "type": "string" },
+        "description": { "type": "string" },
+        "requirements": { "type": "array", "items": { "type": "string" } },
+        "skills": { "type": "array", "items": { "type": "string" } },
+        "location": { "type": "string" },
+        "salary": { "type": "string" },
+        "isSponsored": { "type": "boolean" },
+        "postedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "company", "description"]
+    },
+    "Application": {
+      "title": "Application",
+      "description": "A user's application for an apprenticeship.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "apprenticeshipId": { "type": "string" },
+        "userId": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "accepted", "rejected"] },
+        "coverLetter": { "type": "string" },
+        "appliedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["apprenticeshipId", "userId", "status"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "A chat message.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "conversationId": { "type": "string" },
+        "senderId": { "type": "string" },
+        "text": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["conversationId", "senderId", "text"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": { "schema": "User", "description": "User profiles" },
+    "/posts/{postId}": { "schema": "Post", "description": "Feed posts" },
+    "/apprenticeships/{apprenticeshipId}": { "schema": "Apprenticeship", "description": "Apprenticeship listings" },
+    "/apprenticeships/{apprenticeshipId}/applications/{applicationId}": { "schema": "Application", "description": "Applications for a specific listing" },
+    "/conversations/{conversationId}/messages/{messageId}": { "schema": "Message", "description": "Direct messages" }
+  }
+}
